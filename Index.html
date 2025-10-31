@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <title>IA Hacker - Sinais Ao Vivo</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a1a);
+            color: white;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 15px 0;
+        }
+        .header img {
+            width: 180px;
+        }
+        
+        /* MODAL DE LOGIN */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #ff0000;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .modal h2 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        .input-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 0.9em;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1em;
+        }
+        .input-group input:focus {
+            border-color: #ff0000;
+            outline: none;
+        }
+        .btn-login {
+            background: linear-gradient(45deg, #ff0000, #ff6b6b);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0 10px;
+            transition: transform 0.2s;
+        }
+        .btn-login:active {
+            transform: scale(0.95);
+        }
+        .login-error {
+            color: #ff6b6b;
+            margin: 10px 0;
+            font-size: 0.9em;
+            display: none;
+        }
+        
+        /* PERFIL DO USUÁRIO */
+        .user-profile {
+            display: none;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid #333;
+        }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #ff0000;
+            object-fit: cover;
+        }
+        .user-info {
+            flex: 1;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .user-details {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+        .btn-logout {
+            background: transparent;
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            border: 2px solid #333;
+        }
+        .status-online {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+        .status-offline {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+        .status-sinal {
+            border-color: #ffff00;
+            background: rgba(255, 255, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+        .status-win {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.2);
+        }
+        .status-loss {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.2);
+        }
+        @keyframes pulse {
+            0% { border-color: #ffff00; }
+            50% { border-color: #ffaa00; }
+            100% { border-color: #ffff00; }
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .card h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+        .card-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* PLACAR DETALHADO */
+        .placar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .placar-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .placar-label {
+            font-size: 0.7em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        .placar-value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        .win { color: #00ff00; }
+        .loss { color: #ff0000; }
+        .neutral { color: #ffff00; }
+        
+        /* HISTÓRICO */
+        .historico {
+            margin: 20px 0;
+        }
+        .historico-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 4px solid #333;
+        }
+        .historico-win { border-left-color: #00ff00; }
+        .historico-loss { border-left-color: #ff0000; }
+        .historico-active { border-left-color: #ffff00; }
+        
+        /* RODAPÉ */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #333;
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+        
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 4px solid #ff0000;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="color: #ff0000; margin-bottom: 10px;">🤖 IA HACKER</h1>
+            <p style="opacity: 0.8; font-size: 0.9em;">Sistema Profissional de Sinais</p>
+        </div>
+
+        <!-- Modal de Login -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <h2>🔐 ACESSO RESTRITO</h2>
+                <p style="margin-bottom: 20px; opacity: 0.8;">Digite a chave de acesso fornecida:</p>
+                
+                <div class="input-group">
+                    <label>🔑 Chave de Acesso:</label>
+                    <input type="text" id="accessKey" placeholder="Digite sua chave aqui...">
+                </div>
+                
+                <div id="loginError" class="login-error">
+                    ❌ Chave inválida ou já utilizada
+                </div>
+                
+                <button class="btn-login" onclick="loginWithTelegram()">
+                    <i class="fab fa-telegram"></i> ENTRAR COM TELEGRAM
+                </button>
+                
+                <p style="font-size: 0.8em; opacity: 0.6; margin-top: 15px;">
+                    Solicite uma chave ao administrador
+                </p>
+            </div>
+        </div>
+
+        <!-- Perfil do Usuário -->
+        <div id="userProfile" class="user-profile">
+            <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+            <div class="user-info">
+                <div class="user-name" id="userName">Usuário</div>
+                <div class="user-details" id="userDetails">ID: ---</div>
+            </div>
+            <button class="btn-logout" onclick="logout()">SAIR</button>
+        </div>
+
+        <!-- Status do Sistema -->
+        <div id="statusCard" class="status-card">
+            <div class="loading" id="statusLoading">
+                <div class="spinner"></div>
+                Carregando...
+            </div>
+            <div id="statusContent" style="display: none;">
+                <h3 id="statusTitle">SISTEMA OFFLINE</h3>
+                <div class="card-value" id="statusValue">---</div>
+                <p id="statusTime" style="font-size: 0.8em; opacity: 0.7;">Última atualização: --:--:--</p>
+            </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="grid">
+            <div class="card">
+                <h3>🎯 SINAIS HOJE</h3>
+                <div class="card-value" id="sinaisHoje">0</div>
+            </div>
+            <div class="card">
+                <h3>📊 ASSERTIVIDADE</h3>
+                <div class="card-value" id="assertividade">0%</div>
+            </div>
+            <div class="card">
+                <h3>👥 USUÁRIOS</h3>
+                <div class="card-value" id="usuariosOnline">0</div>
+            </div>
+            <div class="card">
+                <h3>🔥 CONSECUTIVAS</h3>
+                <div class="card-value" id="consecutivas">0</div>
+            </div>
+        </div>
+
+        <!-- Placar Detalhado -->
+        <div class="card">
+            <h3>📈 PLACAR DETALHADO</h3>
+            <div class="placar-grid">
+                <div class="placar-item">
+                    <div class="placar-label">✅ 1ª Entrada</div>
+                    <div class="placar-value win" id="winPrimeira">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">🔄 Gale 1</div>
+                    <div class="placar-value win" id="winGale1">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">⚡ Gale 2</div>
+                    <div class="placar-value win" id="winGale2">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">⚪ Branco</div>
+                    <div class="placar-value win" id="winBranco">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">❌ Loss</div>
+                    <div class="placar-value loss" id="loss">0</div>
+                </div>
+                <div class="placar-item">
+                    <div class="placar-label">🏆 Máximo</div>
+                    <div class="placar-value neutral" id="maxConsecutivas">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Último Sinal -->
+        <div class="card" id="ultimoSinalCard" style="display: none;">
+            <h3>🎰 ÚLTIMO SINAL</h3>
+            <div id="ultimoSinalContent">
+                <!-- Conteúdo dinâmico -->
+            </div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="historico">
+            <h3 style="margin-bottom: 15px; text-align: center;">📋 HISTÓRICO RECENTE</h3>
+            <div id="historicoList">
+                <div class="historico-item">
+                    <div style="display: flex; justify-content: between; align-items: center;">
+                        <span>Carregando histórico...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🤖 IA Hacker - Sistema Profissional</p>
+            <p style="margin-top: 5px; font-size: 0.7em;">© 2024 - Todos os direitos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        let updateInterval;
+        let authInterval;
+        let isAuthenticated = false;
+
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthentication();
+            showLoginModal();
+        });
+
+        // Verificar autenticação
+        async function checkAuthentication() {
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    isAuthenticated = true;
+                    showUserProfile(data.user);
+                    startUpdates();
+                } else {
+                    isAuthenticated = false;
+                    showLoginModal();
+                }
+            } catch (error) {
+                console.error('Erro ao verificar autenticação:', error);
+                showLoginModal();
+            }
+        }
+
+        // Mostrar modal de login
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+            document.getElementById('userProfile').style.display = 'none';
+        }
+
+        // Esconder modal de login
+        function hideLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('userProfile').style.display = 'flex';
+        }
+
+        // Mostrar perfil do usuário
+        function showUserProfile(user) {
+            document.getElementById('userName').textContent = 
+                user.first_name + (user.last_name ? ' ' + user.last_name : '');
+            document.getElementById('userDetails').textContent = 
+                'ID: ' + user.user_id + (user.username ? ' • @' + user.username : '');
+            
+            if (user.photo_url) {
+                document.getElementById('userAvatar').src = user.photo_url;
+            } else {
+                document.getElementById('userAvatar').src = 'https://via.placeholder.com/60/333333/ffffff?text=👤';
+            }
+            
+            hideLoginModal();
+        }
+
+        // Login com Telegram
+        async function loginWithTelegram() {
+            const accessKey = document.getElementById('accessKey').value.trim();
+            
+            if (!accessKey) {
+                showLoginError('Digite uma chave de acesso');
+                return;
+            }
+
+            // Dados do usuário (simulados - em produção usar Telegram Web App)
+            const userData = {
+                id: Math.random().toString(36).substr(2, 9),
+                first_name: 'Usuário',
+                last_name: 'Telegram',
+                username: 'usuario_telegram',
+                photo_url: 'https://via.placeholder.com/60/0088cc/ffffff?text=TG'
+            };
+
+            try {
+                const response = await fetch('/api/auth/telegram', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ...userData,
+                        access_key: accessKey
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    isAuthenticated = true;
+                    showUserProfile(data.user);
+                    startUpdates();
+                    hideLoginError();
+                } else {
+                    showLoginError(data.error || 'Erro na autenticação');
+                }
+            } catch (error) {
+                console.error('Erro no login:', error);
+                showLoginError('Erro de conexão');
+            }
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout');
+                isAuthenticated = false;
+                showLoginModal();
+                stopUpdates();
+            } catch (error) {
+                console.error('Erro no logout:', error);
+            }
+        }
+
+        // Mostrar erro de login
+        function showLoginError(message) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Esconder erro de login
+        function hideLoginError() {
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        // Iniciar atualizações
+        function startUpdates() {
+            updateStatus();
+            updateInterval = setInterval(updateStatus, 3000);
+        }
+
+        // Parar atualizações
+        function stopUpdates() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        }
+
+        // Atualizar status do sistema
+        async function updateStatus() {
+            if (!isAuthenticated) return;
+
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                updateUI(data);
+            } catch (error) {
+                console.error('Erro ao atualizar status:', error);
+                showOfflineStatus();
+            }
+        }
+
+        // Atualizar interface
+        function updateUI(data) {
+            // Status principal
+            const statusCard = document.getElementById('statusCard');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusValue = document.getElementById('statusValue');
+            const statusTime = document.getElementById('statusTime');
+            
+            // Mostrar conteúdo e esconder loading
+            document.getElementById('statusLoading').style.display = 'none';
+            document.getElementById('statusContent').style.display = 'block';
+
+            // Atualizar status
+            if (!data.online) {
+                statusCard.className = 'status-card status-offline';
+                statusTitle.textContent = 'SISTEMA OFFLINE';
+                statusValue.textContent = 'AGUARDE...';
+                statusValue.style.color = '#ff0000';
+            } else if (data.sinal_ativo) {
+                statusCard.className = 'status-card status-sinal';
+                statusTitle.textContent = '🚨 SINAL ATIVO 🚨';
+                statusValue.textContent = data.ultimo_sinal ? data.ultimo_sinal.cor + ' - ' + data.ultimo_sinal.padrao : 'ANALISANDO...';
+                statusValue.style.color = '#ffff00';
+            } else {
+                statusCard.className = 'status-card status-online';
+                statusTitle.textContent = 'SISTEMA ONLINE';
+                statusValue.textContent = 'AGUARDANDO SINAIS';
+                statusValue.style.color = '#00ff00';
+            }
+
+            statusTime.textContent = 'Última atualização: ' + (data.ultima_atualizacao || '--:--:--');
+
+            // Estatísticas
+            document.getElementById('sinaisHoje').textContent = data.placar.sinais_hoje || 0;
+            document.getElementById('usuariosOnline').textContent = data.usuarios_online || 0;
+            document.getElementById('consecutivas').textContent = data.placar.consecutivas || 0;
+
+            // Calcular assertividade
+            const total = (data.placar.win_primeira || 0) + (data.placar.win_gale1 || 0) + 
+                         (data.placar.win_gale2 || 0) + (data.placar.win_branco || 0) + (data.placar.loss || 0);
+            const assertividade = total > 0 ? 
+                (((data.placar.win_primeira || 0) + (data.placar.win_gale1 || 0) + 
+                  (data.placar.win_gale2 || 0) + (data.placar.win_branco || 0)) / total * 100).toFixed(1) : 0;
+            document.getElementById('assertividade').textContent = assertividade + '%';
+
+            // Placar detalhado
+            document.getElementById('winPrimeira').textContent = data.placar.win_primeira || 0;
+            document.getElementById('winGale1').textContent = data.placar.win_gale1 || 0;
+            document.getElementById('winGale2').textContent = data.placar.win_gale2 || 0;
+            document.getElementById('winBranco').textContent = data.placar.win_branco || 0;
+            document.getElementById('loss').textContent = data.placar.loss || 0;
+            document.getElementById('maxConsecutivas').textContent = data.placar.max_consecutivas || 0;
+
+            // Último sinal
+            updateUltimoSinal(data.ultimo_sinal);
+
+            // Histórico
+            updateHistorico(data.historico_sinais);
+        }
+
+        // Atualizar último sinal
+        function updateUltimoSinal(sinal) {
+            const card = document.getElementById('ultimoSinalCard');
+            const content = document.getElementById('ultimoSinalContent');
+
+            if (!sinal) {
+                card.style.display = 'none';
+                return;
+            }
+
+            card.style.display = 'block';
+            
+            let statusClass = '';
+            let statusText = '';
+            let statusColor = '#ffff00';
+
+            if (sinal.finalizado) {
+                if (sinal.resultado && sinal.resultado.includes('WIN')) {
+                    statusClass = 'status-win';
+                    statusText = '✅ ' + sinal.resultado;
+                    statusColor = '#00ff00';
+                } else if (sinal.resultado === 'LOSS') {
+                    statusClass = 'status-loss';
+                    statusText = '❌ ' + sinal.resultado;
+                    statusColor = '#ff0000';
+                }
+            } else {
+                statusClass = 'status-sinal';
+                statusText = '🔄 ANALISANDO';
+                statusColor = '#ffff00';
+            }
+
+            content.innerHTML = `
+                <div style="text-align: center; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 2px solid ${statusColor}">
+                    <div style="font-size: 1.3em; font-weight: bold; margin-bottom: 8px;">
+                        ${sinal.cor} ${sinal.padrao}
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <strong>Martingale:</strong> ${sinal.martingale || 0}
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <strong>Status:</strong> ${statusText}
+                    </div>
+                    <div style="font-size: 0.8em; opacity: 0.7;">
+                        ${sinal.data_completa || sinal.timestamp}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Atualizar histórico
+        function updateHistorico(historico) {
+            const historicoList = document.getElementById('historicoList');
+            
+            if (!historico || historico.length === 0) {
+                historicoList.innerHTML = '<div class="historico-item">Nenhum sinal registrado</div>';
+                return;
+            }
+
+            // Ordenar do mais recente para o mais antigo
+            const historicoOrdenado = [...historico].reverse();
+            
+            historicoList.innerHTML = historicoOrdenado.map(sinal => {
+                let statusClass = '';
+                let statusEmoji = '🔄';
+                
+                if (sinal.finalizado) {
+                    if (sinal.resultado && sinal.resultado.includes('WIN')) {
+                        statusClass = 'historico-win';
+                        statusEmoji = '✅';
+                    } else if (sinal.resultado === 'LOSS') {
+                        statusClass = 'historico-loss';
+                        statusEmoji = '❌';
+                    }
+                } else {
+                    statusClass = 'historico-active';
+                    statusEmoji = '🎯';
+                }
+
+                return `
+                    <div class="historico-item ${statusClass}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${sinal.cor} ${sinal.padrao}</strong>
+                                <div style="font-size: 0.8em; opacity: 0.8; margin-top: 5px;">
+                                    MG: ${sinal.martingale || 0} • ${sinal.timestamp}
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.2em;">${statusEmoji}</div>
+                                <div style="font-size: 0.7em; opacity: 0.8;">${sinal.resultado || 'ATIVO'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Mostrar status offline
+        function showOfflineStatus() {
+            document.getElementById('statusLoading').style.display = 'none';
+            document.getElementById('statusContent').style.display = 'block';
+            
+            const statusCard = document.getElementById('statusCard');
+            statusCard.className = 'status-card status-offline';
+            document.getElementById('statusTitle').textContent = 'ERRO DE CONEXÃO';
+            document.getElementById('statusValue').textContent = 'TENTANDO RECONECTAR...';
+            document.getElementById('statusValue').style.color = '#ff0000';
+        }
+
+        // Permitir Enter no campo de chave
+        document.getElementById('accessKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginWithTelegram();
+            }
+        });
+    </script>
+</body>
+</html>
